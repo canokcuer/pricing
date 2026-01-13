@@ -1,0 +1,278 @@
+/**
+ * Cyrasoul Quantity Break Block Styles
+ * Mobile-first responsive design
+ */
+
+/* Container */
+.qb-container {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: inherit;
+}
+
+/* Heading */
+.qb-heading {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  text-align: center;
+  color: #1a1a1a;
+}
+
+/* Tiers Container */
+.qb-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Individual Tier Card */
+.qb-tier {
+  position: relative;
+  border: 2px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: #fff;
+}
+
+.qb-tier:hover {
+  border-color: #d4d4d4;
+}
+
+.qb-tier--selected {
+  border-color: var(--selected-color, #000);
+  box-shadow: 0 0 0 1px var(--selected-color, #000);
+}
+
+/* Tier Content Layout */
+.qb-tier-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Tier Header (Radio + Info + Badge) */
+.qb-tier-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+}
+
+/* Radio Button */
+.qb-tier-radio {
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.qb-radio-outer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #d4d4d4;
+  border-radius: 50%;
+  transition: border-color 0.2s ease;
+}
+
+.qb-tier--selected .qb-radio-outer {
+  border-color: var(--selected-color, #000);
+}
+
+.qb-radio-inner {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.qb-tier--selected .qb-radio-inner {
+  background: var(--selected-color, #000);
+}
+
+/* Tier Info (Title + Subtitle) */
+.qb-tier-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qb-tier-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.qb-tier-subtitle {
+  font-size: 13px;
+  color: #737373;
+}
+
+/* Badge */
+.qb-badge {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Pricing Section */
+.qb-tier-pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.qb-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.qb-price-original {
+  font-size: 13px;
+  color: #a3a3a3;
+  text-decoration: line-through;
+}
+
+.qb-daily {
+  font-size: 12px;
+  color: #737373;
+}
+
+.qb-savings {
+  font-size: 11px;
+  font-weight: 600;
+  color: #059669;
+  background: #ecfdf5;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Shipping Message */
+.qb-shipping {
+  text-align: center;
+  padding: 12px 0;
+  font-size: 13px;
+}
+
+.qb-shipping-tier1 {
+  color: #f59e0b;
+}
+
+.qb-shipping-success {
+  color: #059669;
+}
+
+/* Add to Cart Button */
+.qb-button {
+  width: 100%;
+  padding: 16px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.1s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.qb-button:hover {
+  opacity: 0.9;
+}
+
+.qb-button:active {
+  transform: scale(0.98);
+}
+
+.qb-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.qb-button--loading .qb-button-text {
+  display: none;
+}
+
+.qb-button--loading .qb-button-loading {
+  display: flex !important;
+}
+
+/* Loading Spinner */
+.qb-spinner {
+  width: 24px;
+  height: 24px;
+  animation: qb-spin 1s linear infinite;
+}
+
+@keyframes qb-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive: Tablet and up */
+@media (min-width: 768px) {
+  .qb-container {
+    padding: 24px;
+  }
+
+  .qb-heading {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .qb-tiers {
+    gap: 16px;
+  }
+
+  .qb-tier {
+    padding: 20px;
+  }
+
+  .qb-tier-title {
+    font-size: 16px;
+  }
+
+  .qb-price {
+    font-size: 18px;
+  }
+
+  .qb-button {
+    padding: 18px 28px;
+    font-size: 17px;
+  }
+}
+
+/* Utility: Screen reader only */
+.qb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

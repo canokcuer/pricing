@@ -1,0 +1,344 @@
+{% comment %}
+  Cyrasoul Quantity Break Block
+  A 3-tier quantity selector with volume discounts
+  All text is editable via schema settings
+{% endcomment %}
+
+{{ 'quantity-break.css' | asset_url | stylesheet_tag }}
+
+{% comment %} Get settings with defaults {% endcomment %}
+{% assign heading = section.settings.heading | default: 'Paketini Sec' %}
+{% assign shipping_tier1 = section.settings.shipping_message_tier1 | default: 'Kargo Bedava icin 2 kutu daha ekle' %}
+{% assign shipping_success = section.settings.shipping_message_success | default: 'Kargo Bedava' %}
+{% assign daily_prefix = section.settings.daily_cost_prefix | default: 'Gunde' %}
+{% assign save_prefix = section.settings.save_badge_prefix | default: 'TASARRUF' %}
+{% assign btn_text = section.settings.add_to_cart_text | default: 'Sepete Ekle' %}
+
+{% comment %} Tier 1 settings {% endcomment %}
+{% assign t1_title = section.settings.t1_title | default: '1 Aylik Deneme' %}
+{% assign t1_subtitle = section.settings.t1_subtitle | default: '1 Kutu' %}
+{% assign t1_badge = section.settings.t1_badge_text %}
+
+{% comment %} Tier 2 settings {% endcomment %}
+{% assign t2_title = section.settings.t2_title | default: '3 Aylik Protokol' %}
+{% assign t2_subtitle = section.settings.t2_subtitle | default: '3 Kutu' %}
+{% assign t2_badge = section.settings.t2_badge_text | default: 'En Populer' %}
+{% assign t2_discount = section.settings.t2_discount_percent | default: 30 %}
+
+{% comment %} Tier 3 settings {% endcomment %}
+{% assign t3_title = section.settings.t3_title | default: '6 Aylik Donusum' %}
+{% assign t3_subtitle = section.settings.t3_subtitle | default: '6 Kutu' %}
+{% assign t3_badge = section.settings.t3_badge_text | default: 'En Iyi Fiyat' %}
+{% assign t3_discount = section.settings.t3_discount_percent | default: 35 %}
+
+{% comment %} Price calculations (all in cents) {% endcomment %}
+{% assign base_price = product.price %}
+{% assign variant_id = product.selected_or_first_available_variant.id %}
+
+{% comment %} Tier 1: Full price x 1 {% endcomment %}
+{% assign tier1_total = base_price %}
+{% assign tier1_daily = tier1_total | divided_by: 30 %}
+
+{% comment %} Tier 2: 3 items with discount {% endcomment %}
+{% assign tier2_multiplier = 100 | minus: t2_discount %}
+{% assign tier2_total = base_price | times: 3 | times: tier2_multiplier | divided_by: 100 %}
+{% assign tier2_original = base_price | times: 3 %}
+{% assign tier2_savings = tier2_original | minus: tier2_total %}
+{% assign tier2_daily = tier2_total | divided_by: 90 %}
+
+{% comment %} Tier 3: 6 items with discount {% endcomment %}
+{% assign tier3_multiplier = 100 | minus: t3_discount %}
+{% assign tier3_total = base_price | times: 6 | times: tier3_multiplier | divided_by: 100 %}
+{% assign tier3_original = base_price | times: 6 %}
+{% assign tier3_savings = tier3_original | minus: tier3_total %}
+{% assign tier3_daily = tier3_total | divided_by: 180 %}
+
+<div class="qb-container"
+     data-variant-id="{{ variant_id }}"
+     data-base-price="{{ base_price }}"
+     data-btn-text="{{ btn_text }}">
+
+  {% comment %} Heading {% endcomment %}
+  {% if heading != blank %}
+    <h2 class="qb-heading">{{ heading }}</h2>
+  {% endif %}
+
+  {% comment %} Tier Cards {% endcomment %}
+  <div class="qb-tiers">
+
+    {% comment %} Tier 1 - 1 Item {% endcomment %}
+    <div class="qb-tier"
+         data-tier="1"
+         data-quantity="1"
+         data-total="{{ tier1_total }}"
+         data-daily="{{ tier1_daily }}"
+         style="--selected-color: {{ section.settings.selected_border_color | default: '#000000' }}">
+      <div class="qb-tier-content">
+        <div class="qb-tier-header">
+          <div class="qb-tier-radio">
+            <span class="qb-radio-outer">
+              <span class="qb-radio-inner"></span>
+            </span>
+          </div>
+          <div class="qb-tier-info">
+            <span class="qb-tier-title">{{ t1_title }}</span>
+            <span class="qb-tier-subtitle">{{ t1_subtitle }}</span>
+          </div>
+          {% if t1_badge != blank %}
+            <span class="qb-badge" style="background-color: {{ section.settings.badge_background_color | default: '#10B981' }}">
+              {{ t1_badge }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="qb-tier-pricing">
+          <span class="qb-price">{{ tier1_total | money }}</span>
+          <span class="qb-daily">{{ daily_prefix }} {{ tier1_daily | money }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% comment %} Tier 2 - 3 Items {% endcomment %}
+    <div class="qb-tier qb-tier--selected"
+         data-tier="2"
+         data-quantity="3"
+         data-total="{{ tier2_total }}"
+         data-daily="{{ tier2_daily }}"
+         style="--selected-color: {{ section.settings.selected_border_color | default: '#000000' }}">
+      <div class="qb-tier-content">
+        <div class="qb-tier-header">
+          <div class="qb-tier-radio">
+            <span class="qb-radio-outer">
+              <span class="qb-radio-inner"></span>
+            </span>
+          </div>
+          <div class="qb-tier-info">
+            <span class="qb-tier-title">{{ t2_title }}</span>
+            <span class="qb-tier-subtitle">{{ t2_subtitle }}</span>
+          </div>
+          {% if t2_badge != blank %}
+            <span class="qb-badge" style="background-color: {{ section.settings.badge_background_color | default: '#10B981' }}">
+              {{ t2_badge }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="qb-tier-pricing">
+          <span class="qb-price-original">{{ tier2_original | money }}</span>
+          <span class="qb-price">{{ tier2_total | money }}</span>
+          <span class="qb-daily">{{ daily_prefix }} {{ tier2_daily | money }}</span>
+          <span class="qb-savings">{{ save_prefix }} {{ tier2_savings | money }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% comment %} Tier 3 - 6 Items {% endcomment %}
+    <div class="qb-tier"
+         data-tier="3"
+         data-quantity="6"
+         data-total="{{ tier3_total }}"
+         data-daily="{{ tier3_daily }}"
+         style="--selected-color: {{ section.settings.selected_border_color | default: '#000000' }}">
+      <div class="qb-tier-content">
+        <div class="qb-tier-header">
+          <div class="qb-tier-radio">
+            <span class="qb-radio-outer">
+              <span class="qb-radio-inner"></span>
+            </span>
+          </div>
+          <div class="qb-tier-info">
+            <span class="qb-tier-title">{{ t3_title }}</span>
+            <span class="qb-tier-subtitle">{{ t3_subtitle }}</span>
+          </div>
+          {% if t3_badge != blank %}
+            <span class="qb-badge" style="background-color: {{ section.settings.badge_background_color | default: '#10B981' }}">
+              {{ t3_badge }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="qb-tier-pricing">
+          <span class="qb-price-original">{{ tier3_original | money }}</span>
+          <span class="qb-price">{{ tier3_total | money }}</span>
+          <span class="qb-daily">{{ daily_prefix }} {{ tier3_daily | money }}</span>
+          <span class="qb-savings">{{ save_prefix }} {{ tier3_savings | money }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {% comment %} Shipping Message {% endcomment %}
+  <div class="qb-shipping">
+    <span class="qb-shipping-tier1">{{ shipping_tier1 }}</span>
+    <span class="qb-shipping-success" style="display: none;">{{ shipping_success }}</span>
+  </div>
+
+  {% comment %} Add to Cart Button {% endcomment %}
+  <button type="button"
+          class="qb-button"
+          data-add-to-cart
+          style="background-color: {{ section.settings.button_color | default: '#000000' }}">
+    <span class="qb-button-text">{{ btn_text }} - {{ tier2_total | money }}</span>
+    <span class="qb-button-loading" style="display: none;">
+      <svg class="qb-spinner" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="31.4 31.4" />
+      </svg>
+    </span>
+  </button>
+
+</div>
+
+<script src="{{ 'quantity-break.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Quantity Break",
+  "tag": "section",
+  "class": "quantity-break-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Genel Ayarlar"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Baslik",
+      "default": "Paketini Sec"
+    },
+    {
+      "type": "text",
+      "id": "shipping_message_tier1",
+      "label": "Kargo Mesaji (1 Urun)",
+      "default": "Kargo Bedava icin 2 kutu daha ekle"
+    },
+    {
+      "type": "text",
+      "id": "shipping_message_success",
+      "label": "Kargo Mesaji (Basarili)",
+      "default": "Kargo Bedava"
+    },
+    {
+      "type": "text",
+      "id": "daily_cost_prefix",
+      "label": "Gunluk Maliyet Oneki",
+      "default": "Gunde"
+    },
+    {
+      "type": "text",
+      "id": "save_badge_prefix",
+      "label": "Tasarruf Etiketi",
+      "default": "TASARRUF"
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_text",
+      "label": "Sepete Ekle Butonu",
+      "default": "Sepete Ekle"
+    },
+    {
+      "type": "header",
+      "content": "Tier 1 - 1 Aylik"
+    },
+    {
+      "type": "text",
+      "id": "t1_title",
+      "label": "Baslik",
+      "default": "1 Aylik Deneme"
+    },
+    {
+      "type": "text",
+      "id": "t1_subtitle",
+      "label": "Alt Baslik",
+      "default": "1 Kutu"
+    },
+    {
+      "type": "text",
+      "id": "t1_badge_text",
+      "label": "Rozet Metni",
+      "default": ""
+    },
+    {
+      "type": "header",
+      "content": "Tier 2 - 3 Aylik"
+    },
+    {
+      "type": "text",
+      "id": "t2_title",
+      "label": "Baslik",
+      "default": "3 Aylik Protokol"
+    },
+    {
+      "type": "text",
+      "id": "t2_subtitle",
+      "label": "Alt Baslik",
+      "default": "3 Kutu"
+    },
+    {
+      "type": "text",
+      "id": "t2_badge_text",
+      "label": "Rozet Metni",
+      "default": "En Populer"
+    },
+    {
+      "type": "number",
+      "id": "t2_discount_percent",
+      "label": "Indirim Yuzdesi",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Tier 3 - 6 Aylik"
+    },
+    {
+      "type": "text",
+      "id": "t3_title",
+      "label": "Baslik",
+      "default": "6 Aylik Donusum"
+    },
+    {
+      "type": "text",
+      "id": "t3_subtitle",
+      "label": "Alt Baslik",
+      "default": "6 Kutu"
+    },
+    {
+      "type": "text",
+      "id": "t3_badge_text",
+      "label": "Rozet Metni",
+      "default": "En Iyi Fiyat"
+    },
+    {
+      "type": "number",
+      "id": "t3_discount_percent",
+      "label": "Indirim Yuzdesi",
+      "default": 35
+    },
+    {
+      "type": "header",
+      "content": "Stil Ayarlari"
+    },
+    {
+      "type": "color",
+      "id": "selected_border_color",
+      "label": "Secili Kenar Rengi",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "badge_background_color",
+      "label": "Rozet Arka Plan Rengi",
+      "default": "#10B981"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Buton Rengi",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quantity Break"
+    }
+  ]
+}
+{% endschema %}

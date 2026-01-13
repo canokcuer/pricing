@@ -1,0 +1,29 @@
+{
+  "name": "cyrasoul-quantity-break",
+  "version": "1.0.0",
+  "description": "Shopify quantity break block for Cyrasoul supplement brand",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug"
+  },
+  "keywords": [
+    "shopify",
+    "liquid",
+    "quantity-break",
+    "ecommerce"
+  ],
+  "author": "Cyrasoul",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "@testing-library/dom": "^9.3.4",
+    "@testing-library/jest-dom": "^6.4.2",
+    "@playwright/test": "^1.42.1"
+  }
+}
