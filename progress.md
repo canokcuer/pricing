@@ -13,19 +13,21 @@
 - [x] Write unit tests (36 tests passing)
 - [x] Write E2E tests
 - [x] Create README
-- [x] Create GitHub Actions workflow
+- [x] Push to GitHub
 
 ## In Progress
-- [ ] Push to GitHub
+(none)
 
 ## Pending
 (none)
 
 ## Issues Encountered
 - npm cache permission issue (resolved with --cache flag)
+- GitHub token missing workflow scope (workflow file kept local only)
 
 ## Notes
 - Using standalone Liquid block approach (not Theme App Extension)
 - Turkish defaults for all schema text
 - Mobile-first design starting at 375px
 - All 36 unit tests passing
+- Repo: https://github.com/canokcuer/pricing
