@@ -1,0 +1,406 @@
+{% comment %}
+  Quantity Break Block - Renders inside main-product section
+  Required params: product, block, section_id
+{% endcomment %}
+
+<style>
+  .qb-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px 0;
+    font-family: inherit;
+  }
+  .qb-heading {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    color: inherit;
+  }
+  .qb-tiers {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .qb-tier {
+    position: relative;
+    border: 2px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    background: #fff;
+  }
+  .qb-tier:hover {
+    border-color: #d4d4d4;
+  }
+  .qb-tier--selected {
+    border-color: var(--qb-selected-color, #000);
+    box-shadow: 0 0 0 1px var(--qb-selected-color, #000);
+  }
+  .qb-tier-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .qb-tier-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1;
+  }
+  .qb-tier-radio {
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .qb-radio-outer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #d4d4d4;
+    border-radius: 50%;
+    transition: border-color 0.2s ease;
+  }
+  .qb-tier--selected .qb-radio-outer {
+    border-color: var(--qb-selected-color, #000);
+  }
+  .qb-radio-inner {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color 0.2s ease;
+  }
+  .qb-tier--selected .qb-radio-inner {
+    background: var(--qb-selected-color, #000);
+  }
+  .qb-tier-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .qb-tier-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: inherit;
+  }
+  .qb-tier-subtitle {
+    font-size: 13px;
+    opacity: 0.7;
+  }
+  .qb-badge {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .qb-tier-pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .qb-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: inherit;
+  }
+  .qb-price-original {
+    font-size: 13px;
+    opacity: 0.5;
+    text-decoration: line-through;
+  }
+  .qb-daily {
+    font-size: 12px;
+    opacity: 0.7;
+  }
+  .qb-savings {
+    font-size: 11px;
+    font-weight: 600;
+    color: #059669;
+    background: #ecfdf5;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .qb-shipping {
+    text-align: center;
+    padding: 12px 0;
+    font-size: 13px;
+  }
+  .qb-shipping-tier1 {
+    color: #f59e0b;
+  }
+  .qb-shipping-success {
+    color: #059669;
+  }
+  .qb-button {
+    width: 100%;
+    padding: 16px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .qb-button:hover {
+    opacity: 0.9;
+  }
+  .qb-button:active {
+    transform: scale(0.98);
+  }
+  .qb-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .qb-button--loading .qb-button-text {
+    display: none;
+  }
+  .qb-button--loading .qb-button-loading {
+    display: flex !important;
+  }
+  .qb-spinner {
+    width: 24px;
+    height: 24px;
+    animation: qb-spin 1s linear infinite;
+  }
+  @keyframes qb-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
+
+{% comment %} Get block settings with defaults {% endcomment %}
+{%- assign heading = block.settings.heading | default: 'Paketini Sec' -%}
+{%- assign shipping_tier1 = block.settings.shipping_message_tier1 | default: 'Kargo Bedava icin 2 kutu daha ekle' -%}
+{%- assign shipping_success = block.settings.shipping_message_success | default: 'Kargo Bedava' -%}
+{%- assign daily_prefix = block.settings.daily_cost_prefix | default: 'Gunde' -%}
+{%- assign save_prefix = block.settings.save_badge_prefix | default: 'TASARRUF' -%}
+{%- assign btn_text = block.settings.add_to_cart_text | default: 'Sepete Ekle' -%}
+
+{%- assign t1_title = block.settings.t1_title | default: '1 Aylik Deneme' -%}
+{%- assign t1_subtitle = block.settings.t1_subtitle | default: '1 Kutu' -%}
+{%- assign t1_badge = block.settings.t1_badge_text -%}
+
+{%- assign t2_title = block.settings.t2_title | default: '3 Aylik Protokol' -%}
+{%- assign t2_subtitle = block.settings.t2_subtitle | default: '3 Kutu' -%}
+{%- assign t2_badge = block.settings.t2_badge_text | default: 'En Populer' -%}
+{%- assign t2_discount = block.settings.t2_discount_percent | default: 30 -%}
+
+{%- assign t3_title = block.settings.t3_title | default: '6 Aylik Donusum' -%}
+{%- assign t3_subtitle = block.settings.t3_subtitle | default: '6 Kutu' -%}
+{%- assign t3_badge = block.settings.t3_badge_text | default: 'En Iyi Fiyat' -%}
+{%- assign t3_discount = block.settings.t3_discount_percent | default: 35 -%}
+
+{%- assign selected_color = block.settings.selected_border_color | default: '#000000' -%}
+{%- assign badge_color = block.settings.badge_background_color | default: '#10B981' -%}
+{%- assign button_color = block.settings.button_color | default: '#000000' -%}
+
+{% comment %} Price calculations {% endcomment %}
+{%- assign base_price = product.price -%}
+{%- assign variant_id = product.selected_or_first_available_variant.id -%}
+
+{%- assign tier1_total = base_price -%}
+{%- assign tier1_daily = tier1_total | divided_by: 30 -%}
+
+{%- assign tier2_multiplier = 100 | minus: t2_discount -%}
+{%- assign tier2_total = base_price | times: 3 | times: tier2_multiplier | divided_by: 100 -%}
+{%- assign tier2_original = base_price | times: 3 -%}
+{%- assign tier2_savings = tier2_original | minus: tier2_total -%}
+{%- assign tier2_daily = tier2_total | divided_by: 90 -%}
+
+{%- assign tier3_multiplier = 100 | minus: t3_discount -%}
+{%- assign tier3_total = base_price | times: 6 | times: tier3_multiplier | divided_by: 100 -%}
+{%- assign tier3_original = base_price | times: 6 -%}
+{%- assign tier3_savings = tier3_original | minus: tier3_total -%}
+{%- assign tier3_daily = tier3_total | divided_by: 180 -%}
+
+<div class="qb-container"
+     data-variant-id="{{ variant_id }}"
+     data-base-price="{{ base_price }}"
+     data-btn-text="{{ btn_text }}"
+     style="--qb-selected-color: {{ selected_color }}"
+     {{ block.shopify_attributes }}>
+
+  {% if heading != blank %}
+    <h3 class="qb-heading">{{ heading }}</h3>
+  {% endif %}
+
+  <div class="qb-tiers">
+    {% comment %} Tier 1 {% endcomment %}
+    <div class="qb-tier" data-tier="1" data-quantity="1" data-total="{{ tier1_total }}" data-daily="{{ tier1_daily }}">
+      <div class="qb-tier-content">
+        <div class="qb-tier-header">
+          <div class="qb-tier-radio">
+            <span class="qb-radio-outer"><span class="qb-radio-inner"></span></span>
+          </div>
+          <div class="qb-tier-info">
+            <span class="qb-tier-title">{{ t1_title }}</span>
+            <span class="qb-tier-subtitle">{{ t1_subtitle }}</span>
+          </div>
+          {% if t1_badge != blank %}
+            <span class="qb-badge" style="background-color: {{ badge_color }}">{{ t1_badge }}</span>
+          {% endif %}
+        </div>
+        <div class="qb-tier-pricing">
+          <span class="qb-price">{{ tier1_total | money }}</span>
+          <span class="qb-daily">{{ daily_prefix }} {{ tier1_daily | money }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% comment %} Tier 2 {% endcomment %}
+    <div class="qb-tier qb-tier--selected" data-tier="2" data-quantity="3" data-total="{{ tier2_total }}" data-daily="{{ tier2_daily }}">
+      <div class="qb-tier-content">
+        <div class="qb-tier-header">
+          <div class="qb-tier-radio">
+            <span class="qb-radio-outer"><span class="qb-radio-inner"></span></span>
+          </div>
+          <div class="qb-tier-info">
+            <span class="qb-tier-title">{{ t2_title }}</span>
+            <span class="qb-tier-subtitle">{{ t2_subtitle }}</span>
+          </div>
+          {% if t2_badge != blank %}
+            <span class="qb-badge" style="background-color: {{ badge_color }}">{{ t2_badge }}</span>
+          {% endif %}
+        </div>
+        <div class="qb-tier-pricing">
+          <span class="qb-price-original">{{ tier2_original | money }}</span>
+          <span class="qb-price">{{ tier2_total | money }}</span>
+          <span class="qb-daily">{{ daily_prefix }} {{ tier2_daily | money }}</span>
+          <span class="qb-savings">{{ save_prefix }} {{ tier2_savings | money }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% comment %} Tier 3 {% endcomment %}
+    <div class="qb-tier" data-tier="3" data-quantity="6" data-total="{{ tier3_total }}" data-daily="{{ tier3_daily }}">
+      <div class="qb-tier-content">
+        <div class="qb-tier-header">
+          <div class="qb-tier-radio">
+            <span class="qb-radio-outer"><span class="qb-radio-inner"></span></span>
+          </div>
+          <div class="qb-tier-info">
+            <span class="qb-tier-title">{{ t3_title }}</span>
+            <span class="qb-tier-subtitle">{{ t3_subtitle }}</span>
+          </div>
+          {% if t3_badge != blank %}
+            <span class="qb-badge" style="background-color: {{ badge_color }}">{{ t3_badge }}</span>
+          {% endif %}
+        </div>
+        <div class="qb-tier-pricing">
+          <span class="qb-price-original">{{ tier3_original | money }}</span>
+          <span class="qb-price">{{ tier3_total | money }}</span>
+          <span class="qb-daily">{{ daily_prefix }} {{ tier3_daily | money }}</span>
+          <span class="qb-savings">{{ save_prefix }} {{ tier3_savings | money }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qb-shipping">
+    <span class="qb-shipping-tier1" style="display: none;">{{ shipping_tier1 }}</span>
+    <span class="qb-shipping-success">{{ shipping_success }}</span>
+  </div>
+
+  <button type="button" class="qb-button" data-add-to-cart style="background-color: {{ button_color }}">
+    <span class="qb-button-text">{{ btn_text }} - {{ tier2_total | money }}</span>
+    <span class="qb-button-loading" style="display: none;">
+      <svg class="qb-spinner" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="31.4 31.4" />
+      </svg>
+    </span>
+  </button>
+</div>
+
+<script>
+(function() {
+  const container = document.querySelector('.qb-container[data-variant-id="{{ variant_id }}"]');
+  if (!container) return;
+
+  const tiers = container.querySelectorAll('.qb-tier');
+  const button = container.querySelector('[data-add-to-cart]');
+  const buttonText = container.querySelector('.qb-button-text');
+  const shippingTier1 = container.querySelector('.qb-shipping-tier1');
+  const shippingSuccess = container.querySelector('.qb-shipping-success');
+  const variantId = container.dataset.variantId;
+  const btnBaseText = container.dataset.btnText || 'Sepete Ekle';
+
+  function formatMoney(cents) {
+    if (typeof Shopify !== 'undefined' && Shopify.formatMoney) {
+      return Shopify.formatMoney(cents);
+    }
+    const amount = (cents / 100).toFixed(2);
+    const parts = amount.split('.');
+    const whole = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return whole + ',' + parts[1] + ' TL';
+  }
+
+  tiers.forEach(tier => {
+    tier.addEventListener('click', () => {
+      tiers.forEach(t => t.classList.remove('qb-tier--selected'));
+      tier.classList.add('qb-tier--selected');
+
+      const quantity = parseInt(tier.dataset.quantity, 10);
+      const total = parseInt(tier.dataset.total, 10);
+
+      buttonText.textContent = btnBaseText + ' - ' + formatMoney(total);
+
+      if (quantity === 1) {
+        shippingTier1.style.display = 'inline';
+        shippingSuccess.style.display = 'none';
+      } else {
+        shippingTier1.style.display = 'none';
+        shippingSuccess.style.display = 'inline';
+      }
+    });
+  });
+
+  button.addEventListener('click', async () => {
+    const selectedTier = container.querySelector('.qb-tier--selected');
+    if (!selectedTier) return;
+
+    const quantity = parseInt(selectedTier.dataset.quantity, 10);
+
+    button.classList.add('qb-button--loading');
+    button.disabled = true;
+
+    try {
+      const response = await fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: variantId, quantity: quantity })
+      });
+
+      if (!response.ok) throw new Error('Failed to add to cart');
+
+      const data = await response.json();
+      document.dispatchEvent(new CustomEvent('cart:updated', { detail: { item: data } }));
+
+      if (typeof window.openCartDrawer === 'function') {
+        window.openCartDrawer();
+      } else {
+        window.location.href = '/cart';
+      }
+    } catch (error) {
+      console.error('Add to cart error:', error);
+      alert('Could not add to cart. Please try again.');
+    } finally {
+      button.classList.remove('qb-button--loading');
+      button.disabled = false;
+    }
+  });
+})();
+</script>
